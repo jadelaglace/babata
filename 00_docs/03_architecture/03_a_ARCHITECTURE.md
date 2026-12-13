@@ -283,7 +283,7 @@ pre-clean inventory/hash/tree screenshots
   `DOC-USAGE`，文档不能自行启用。
 - 输出 builder、verifier 和 publisher 分离；verification 不写知识权威，publisher 不接受未验证 package。
 
-- Obsidian 首页原子从显式项目计划读取按内容关系组织的摘要，以及单独的原文笔记清单。每条摘要携带来源笔记和精确摘录，完整输入范围及各笔记哈希由 Rust 校验。Mermaid 分开渲染摘要主题和原文入口，不将笔记目录伪装成内容摘要。C2 产物登记在 `03_views/obsidian-index/index.sqlite`，由 Rust 基础设施单独写入一份事务记录，携带 profile、计划、输入清单及生成件字节和哈希。渲染进程只处理本次生成的 Mermaid。
+- Obsidian 首页原子从显式项目计划读取按内容关系组织的摘要，以及单独的原文笔记清单。每条摘要携带来源笔记和精确摘录，完整输入范围及各笔记哈希由 Rust 校验。Mermaid 只渲染内容主题和摘要，Markdown 在图后从同一笔记清单输出原文链接。C2 产物登记在 `03_views/obsidian-index/index.sqlite`，由 Rust 基础设施单独写入一份事务记录，携带 profile、计划、输入清单及生成件字节和哈希。渲染进程只处理本次生成的 Mermaid。
 - 首页原子从登记恢复到新的 staging 目录。各项目现有发布器按其 profile 校验完整包并发布，Obsidian 展示消费已验证输出。通用 record-to-vault 能力仍单独判定。
 
 ## 13. 备份、恢复与安全

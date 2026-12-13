@@ -27,7 +27,7 @@ formal registration or publication.
 - Underlying CLI: output kinds activate only after their own AC/TC. Markdown/JSON and
   `semantic-obsidian` use different profiles and must report unavailable/candidate/accepted honestly.
   Current activation and course coverage belong to usage status, not this reusable contract.
-- Default Obsidian project index profile: [obsidian-project-index/v2](templates/obsidian-project-index-profile.md).
+- Default Obsidian project index profile: [obsidian-project-index/v3](templates/obsidian-project-index-profile.md).
   The separate `outputs obsidian-index` atom builds a project index from materialized notes.
 - Note template: `02_skills/00_specs/templates/semantic-obsidian-note.md`
 - Accepted semantic Obsidian profile: `02_skills/00_specs/templates/semantic-obsidian-profile.md`

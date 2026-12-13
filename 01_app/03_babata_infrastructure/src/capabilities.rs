@@ -137,7 +137,7 @@ fn output_descriptors() -> [CapabilityDescriptor; 5] {
         CapabilityDescriptor::unavailable("outputs.web", "unplanned"),
         CapabilityDescriptor::unavailable("outputs.obsidian", "unplanned"),
         png_descriptor(),
-        CapabilityDescriptor::enabled("outputs.obsidian_index", "project-index/v2"),
+        CapabilityDescriptor::enabled("outputs.obsidian_index", "project-index/v3"),
     ]
 }
 

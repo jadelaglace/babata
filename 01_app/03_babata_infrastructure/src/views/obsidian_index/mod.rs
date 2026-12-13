@@ -9,7 +9,7 @@ use babata_domain::Sha256;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
-use self::map::{MERMAID_VERSION, PROFILE, Plan, invalid, storage};
+use self::map::{MERMAID_VERSION, PREVIOUS_PROFILE, PROFILE, Plan, invalid, storage};
 use crate::paths::DataPaths;
 
 const FILES: [&str; 3] = [
@@ -86,7 +86,7 @@ impl ObsidianIndexStore {
             .prefix(".render-")
             .tempdir_in(self.paths.root().join("03_views/obsidian-index"))
             .map_err(storage)?;
-        let png = map::render(workspace.path(), renderer, &mermaid, &inputs.notes)?;
+        let png = map::render(workspace.path(), renderer, &mermaid)?;
         let artifacts = [
             map::index(&inputs.plan, &mermaid),
             mermaid.into_bytes(),
@@ -214,7 +214,9 @@ impl ObsidianIndexStore {
             return Err(invalid("registered input or artifact hash mismatch"));
         }
         let inputs: Inputs = serde_json::from_slice(&input_json).map_err(invalid)?;
-        if inputs.profile != PROFILE || inputs.renderer_version != MERMAID_VERSION {
+        if ![PROFILE, PREVIOUS_PROFILE].contains(&inputs.profile.as_str())
+            || inputs.renderer_version != MERMAID_VERSION
+        {
             return Err(invalid("unknown index profile or renderer version"));
         }
         let (png_width, png_height) = map::verify_png(&artifacts[2])?;

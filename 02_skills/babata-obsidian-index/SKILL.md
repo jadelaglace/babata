@@ -12,7 +12,7 @@ description: >-
 
 按仓库 `02_skills/00_specs/templates/obsidian-project-index-profile.md` 编制 Git 外计划。先确认项目现有 package、笔记范围和 live index。课程先按其专用 profile 判断内容、登记和发布条件。
 
-1. Read the project profile. Identify the story or decision a reader should understand. For a large project, build about 4–6 content branches around actual chronology, causes, choices or conclusions and choose about 10–15 factual short summaries with an actor, action and result. Use fewer when the project is smaller. Keep each point under 56 characters. Do not use labels such as “timeline”, “strengths” or “notes” in place of content. Merge background events when they lead to one outcome. Give every summary one or more exact body excerpts and its source note in the plan. Keep the source-note list separate from the content summaries.
+1. 先列出用户要从图里读到的问题，再给每个问题分配篇幅。按内容关系组织分支，每个节点用客观自然的短句说清一件事，并附来源笔记与精确摘录。句意跳跃时拆节点，保留理解所需的情境。回溯历史只保留会改变解释或行动的转折。咨询写实际建议与用户吸收的做法，保留判断的不确定性。文件名和原文链接放在图下。
 2. 用本地 Mermaid CLI 11.12.0 构建。可用 `npm install --prefix <工具目录> @mermaid-js/mermaid-cli@11.12.0`，将工具目录下包内的 `src/cli.js` 传给 Rust。示例命令使用 Babata 数据根配置。
 
     ```text
@@ -23,4 +23,4 @@ description: >-
 
     若本机尚未发布该能力，使用包含 `outputs.obsidian_index` 的已验证 Babata 构建。本地试用可在 `BABATA_DATA_HOME/04_runtime/tools/obsidian-index/` 找到 CLI 和 Mermaid 工具。用 `babata --json capabilities list` 核对实际构建。
 
-3. Rebuild to a new staging directory and compare every artifact hash. Review the PNG at its final 760px width. Confirm every visible map point carries a real event or conclusion, the branches express useful relationships, the source links resolve, and no claim is stronger than its source. Verify the input note hashes again. Publish the verified index and map assets under the project's existing rules. Record the build id, data root, live path, renderer version, source hashes and checks in a Git-external receipt. When the user asks to open Obsidian, use the registered live URI.
+3. 恢复到新暂存目录，对照登记哈希。把图缩到最终显示宽度，独立阅读，核对能否复述正文的主要结论和行动，以及各分支的节点数、文字量和视觉占位是否匹配重要性。复核来源、链接和可读性后一起发布首页、Mermaid 和 PNG，回读三件产物及输入哈希。记录实际构建、发布路径和验证结果。用户要求打开时使用登记的 live Obsidian URI。

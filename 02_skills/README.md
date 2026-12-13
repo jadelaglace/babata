@@ -6,7 +6,6 @@
 ├── babata-collect/           # 唯一收集入口：显式范围 -> C0
 ├── babata-clean/             # 清洗入口：C0 -> 可追溯 C1/C1B
 ├── babata-obsidian-index/    # 已物化笔记 -> 可追溯首页脑图
-├── babata-obsidian-index/    # 已物化笔记 -> 默认项目首页
 ├── babata-research/          # 独立网络搜索与调研，不自动登记 C0
 ├── babata-render/            # 画面制作：PNG 输出与静态素材加工，不研究／不改写内容
 ├── babata-vision/            # 视觉：识别、比较、质量检查与诊断证据，不改素材

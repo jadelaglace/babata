@@ -14,7 +14,8 @@ use serde::{Deserialize, Serialize};
 
 use super::super::png::{header_dimensions as png_dimensions, renderer_command, wait_for};
 
-pub(super) const PROFILE: &str = "obsidian-project-index/v2";
+pub(super) const PROFILE: &str = "obsidian-project-index/v3";
+pub(super) const PREVIOUS_PROFILE: &str = "obsidian-project-index/v2";
 pub(super) const MERMAID_VERSION: &str = "11.12.0";
 const COLORS: [&str; 6] = [
     "#2563EB", "#0F766E", "#9333EA", "#C2410C", "#BE185D", "#4D7C0F",
@@ -209,13 +210,12 @@ fn label(value: &str) -> Result<(), ApplicationError> {
 pub(super) fn source(plan: &Plan) -> String {
     let mut graph = concat!(
         "%%{init: {\"flowchart\": {\"useMaxWidth\": true, \"htmlLabels\": true, ",
-        "\"curve\": \"basis\", \"nodeSpacing\": 12, \"rankSpacing\": 24, \"wrappingWidth\": 300}, ",
+        "\"curve\": \"basis\", \"nodeSpacing\": 12, \"rankSpacing\": 26, \"padding\": 9, \"wrappingWidth\": 420}, ",
         "\"themeVariables\": {\"fontFamily\": \"Inter, Segoe UI, Microsoft YaHei, sans-serif\", ",
         "\"fontSize\": \"20px\"}}}%%\n",
         "flowchart LR\n",
         "  classDef text fill:transparent,stroke:transparent,color:#1E293B,font-size:20px\n",
         "  classDef heading fill:transparent,stroke:transparent,color:#0F172A,font-size:22px,font-weight:700\n",
-        "  classDef internal-link fill:transparent,stroke:transparent,color:#0F172A,font-size:20px,font-weight:600\n",
     ).to_owned();
     let _ = writeln!(graph, "  root[\"{}\"]:::heading", plan.title);
     let mut edge = 0;
@@ -236,24 +236,6 @@ pub(super) fn source(plan: &Plan) -> String {
             .join(",");
         let _ = writeln!(graph, "  linkStyle {edges} stroke:{color},stroke-width:2px");
     }
-    let source_start = edge;
-    let _ = writeln!(graph, "  root --- sourceNotes[\"阅读原文\"]:::heading");
-    edge += 1;
-    for (index, note) in plan.sources.iter().enumerate() {
-        let _ = writeln!(
-            graph,
-            "  sourceNotes --- source{index}[\"{note}\"]:::internal-link"
-        );
-        edge += 1;
-    }
-    let edges = (source_start..edge)
-        .map(|edge| edge.to_string())
-        .collect::<Vec<_>>()
-        .join(",");
-    let _ = writeln!(
-        graph,
-        "  linkStyle {edges} stroke:#64748B,stroke-width:1.75px"
-    );
     graph
 }
 
@@ -264,7 +246,7 @@ pub(super) fn index(plan: &Plan, mermaid: &str) -> Vec<u8> {
     }
     let _ = writeln!(
         index,
-        "## 项目脑图\n\n```mermaid\n{mermaid}```\n\n> [!info]- 位图版本（打印 / 离线 / 渲染回退）\n> ![[media/project-index-map.png|760]]\n\n## 阅读原文"
+        "## 项目脑图\n\n```mermaid\n{mermaid}```\n\n> [!info]- 位图版本（打印 / 离线 / 渲染回退）\n> ![[media/project-index-map.png|760]]\n\n## 阅读原文\n"
     );
     for note in &plan.sources {
         let _ = writeln!(index, "- [[{note}]]");
@@ -276,7 +258,6 @@ pub(super) fn render(
     workspace: &Path,
     cli: &Path,
     mermaid: &str,
-    notes: &BTreeMap<String, String>,
 ) -> Result<Vec<u8>, ApplicationError> {
     let cli = cli.canonicalize().map_err(storage)?;
     let package_file = cli
@@ -312,10 +293,7 @@ pub(super) fn render(
             return Err(invalid(format!("Mermaid CLI failed to render {output}")));
         }
         if output == "map.svg" {
-            verify_svg(
-                &fs::read_to_string(workspace.join(output)).map_err(storage)?,
-                notes,
-            )?;
+            verify_svg(&fs::read_to_string(workspace.join(output)).map_err(storage)?)?;
         }
     }
     let png = fs::read(workspace.join("map.png")).map_err(storage)?;
@@ -323,7 +301,7 @@ pub(super) fn render(
     Ok(png)
 }
 
-fn verify_svg(svg: &str, notes: &BTreeMap<String, String>) -> Result<(), ApplicationError> {
+fn verify_svg(svg: &str) -> Result<(), ApplicationError> {
     let document = Html::parse_fragment(svg);
     let selector = |query| Selector::parse(query).expect("constant CSS selector");
     let roots = selector("svg");
@@ -353,16 +331,9 @@ fn verify_svg(svg: &str, notes: &BTreeMap<String, String>) -> Result<(), Applica
     {
         return Err(invalid("Mermaid SVG is not responsive"));
     }
-    let links = selector("svg g.internal-link > g.label > foreignObject > div");
-    let mut actual = document
-        .select(&links)
-        .map(|label| label.text().collect::<String>())
-        .collect::<Vec<_>>();
-    actual.sort();
-    if !actual.iter().eq(notes.keys()) {
-        return Err(invalid(
-            "Mermaid SVG internal-link labels differ from project notes",
-        ));
+    let navigation = selector("svg .internal-link, svg a");
+    if document.select(&navigation).next().is_some() {
+        return Err(invalid("Mermaid SVG must only contain content nodes"));
     }
     Ok(())
 }
@@ -390,15 +361,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn svg_requires_responsive_root_and_exact_links() {
-        let notes = BTreeMap::from([("付费 咨询".to_owned(), "hash".to_owned())]);
+    fn svg_requires_responsive_root_and_excludes_navigation() {
         let svg = r#"<svg width="100%" viewBox="0 0 320 180" style="max-width:320px;">
-<g class="node internal-link"><g class="label"><foreignObject><div>付费 咨询</div></foreignObject></g></g>
+<g class="node"><g class="label"><foreignObject><div>Summary</div></foreignObject></g></g>
 </svg>"#;
-        assert!(verify_svg(svg, &notes).is_ok());
-        assert!(verify_svg(&svg.replace("100%", "320"), &notes).is_err());
-        assert!(verify_svg(&svg.replace("internal-link", "not-a-link"), &notes).is_err());
-        assert!(verify_svg(&svg.replace("付费 咨询", "咨询"), &notes).is_err());
+        assert!(verify_svg(svg).is_ok());
+        assert!(verify_svg(&svg.replace("100%", "320")).is_err());
+        assert!(
+            verify_svg(&svg.replace("class=\"node\"", "class=\"node internal-link\"")).is_err()
+        );
     }
 
     #[test]
@@ -429,9 +400,10 @@ mod tests {
         let graph = source(&plan);
         assert_eq!(result.len(), 2);
         assert!(graph.contains("flowchart LR"));
-        assert!(graph.contains(":::internal-link"));
         assert!(graph.contains("This detail is grounded."));
-        assert!(graph.contains("阅读原文"));
+        assert!(!graph.contains("阅读原文"));
+        assert!(!graph.contains("Alpha"));
+        assert!(!graph.contains("Beta"));
         assert!(index(&plan, &graph).ends_with(b"- [[Beta]]\n"));
         plan.branches[0].points[0].evidence = vec!["Unsupported".to_owned()];
         assert!(inputs(&plan, project.path()).is_err());

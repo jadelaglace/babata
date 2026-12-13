@@ -1,6 +1,6 @@
 # semantic-obsidian builder profile
 
-Shared presentation reference: [obsidian-project-index/v2](obsidian-project-index-profile.md).
+Shared presentation reference: [obsidian-project-index/v3](obsidian-project-index-profile.md).
 The course profile defines the course-specific input, publishing and acceptance gates.
 
 
