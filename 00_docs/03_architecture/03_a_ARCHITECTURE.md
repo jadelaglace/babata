@@ -92,6 +92,16 @@ validate scope -> stage metadata/assets -> write transaction -> finalize assets
 
 取消、异常、hash mismatch 或 finalize failure 必须保持非 ready，并允许安全重试或隔离清理。
 
+### 5.4 有界收集原子
+
+收集样板合同为 babata.collection.commit/v1：request key、既有 session、单一冻结豆包纯文本
+candidate 及显式 selection。核心计算完整候选／选择摘要，collection migration 持久保存键、
+摘要、原选择和结果，不另建库／writer。此记录是恢复关键，不是可丢 C3。Collector 写路径
+以同数据根的非阻塞 OS 文件锁互斥（旧 select/retry/recollect 与新 commit），进程退出释放；
+不承诺其他 raw writer 的跨入口并发。恢复按 session/candidate 查持久 observation，验证 ready
+revision 与正文 hash 后补终态，不新增观察；非 ready／冲突提交拒绝盲重试。新观察用新键。
+首版不声称附件、其他来源、外部 exactly-once 或自主 runtime 已完成。
+
 ## 6. 代码与依赖边界
 
 ```text
@@ -161,6 +171,20 @@ validate scope -> stage metadata/assets -> write transaction -> finalize assets
 - 历史回执原字节保留；追加路径终态映射，活动入口适配新路径，历史脚本不得盲执行或全局替换。
 - staging、模型 workspace、execution ledger、缓存和日志位于 Git 外；仓库只保存 schema、Skill、模板和 checker。
 - SQLite migration 由 application/infrastructure 控制；任何兼容 fallback 必须显式、可测试且不静默降级。
+
+### 文件协议的文档归属
+
+- **模块**在自己的维护范围内管理文档链。已有模块可沿用自己的文档入口，新模块可用
+  `modules/<module>/README.md` 做入口。模块拥有自己的需求、行为、设计、验收、进度与证据入口，
+  可按需要合在一份或拆开。存量模块随下次相关变更归位，迁移时保留旧入口指针，并标明哪一处是当前权威。
+- **总体 Babata**维护跨模块已采纳的共识协议，例如本节四根边界与 §13 的共享恢复约定。
+  各模块链接到适用条款。知识宇宙的收集、清洗、沉淀、输出和相关验收归知识宇宙所有。
+  在总体文档仍承载存量知识宇宙内容的过渡期，按条款归属引用共享约定。
+- **原子能力**可在自己的包或实现旁按需维护技术文档，说明输入、输出、副作用、失败／重试
+  和验证方式。调用模块引用其契约并维护自身的组合流程和验收。例如 WBS 模块负责定义
+  “按目前进度刷新 WBS”的范围、写回与读回验收，读表和写表原子分别说明自身接口和验证。
+- 可版本化的文档随各自维护代码或文档目录入 Git。私有快照、原始回执与运行证据按四根
+  规则落盘，文档只保留必要的证据引用。
 
 ### 交付与运行维护 Skill 边界
 

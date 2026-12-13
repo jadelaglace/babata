@@ -158,6 +158,7 @@ INSTALL-AUTHORIZATION、INSTALL-RECEIPT.json；`verify-install.py` 可重复核�
 
 | 项目 | 状态 | 下一授权条件 |
 | --- | --- | --- |
+| #210 最小收集原子样板 | `implemented / isolated-text verified / PR #232 open` | 独立分支 `codex/collect-atom-210`；冻结豆包纯文本的同键回放、输入冲突、Collector 写互斥与持久提交恢复已覆盖。10 个 CLI 集成测试、Rust 1.94.0 full gate、真实两消息隔离样本及代码提交的 GitHub Rust／适配器／架构文档检查通过；未改正式库、未启动 C1/C2，不代表附件／长分页／全账号／自主 runtime 或整个 #210/Epic 完成，未发布且不自动合并。交付终态见 §11。 |
 | #209 WBS 单入口与内部可替换任务源 | `implemented / local-verified / installed-local` | 2026-11-15 按最新纠偏，飞书适配已吸收进 babata-wbs，原独立 feishu-wbs 入口可恢复退出；6个安装文件与仓内源 hash 一致。内部契约定义选源、身份、完整性、差异写入和回读；私有连接迁入 Assistant 配置。实际宿主仅发现单一 WBS 入口，两种脱敏源形状替换演练、CLI dry-run 4/4及 All gate 100.2s 通过。业务规则／汇总模板不变，不自动迁移或双写。目前只维护飞书实现；替换演练不代表第二后端已可用。原 #239 两层发现为历史证据，最新PR／合并状态查本轮终态回执；真实任务未读写。模型自动选择与真实 API 原验收缺口仍保留。证据见 §11 |
 | P0-P9 Docs 收束 | `completed / merged` | PR #194；merge `aaa4d0fe18c378cb5e58751f1eb981608673466e`；旧全文冻结于 `9182a77` |
 | #233 搜索调研与 PNG 原子 | `implemented / verified / merged` | #210 / Epic #203 第一条；PR #234 于 2026-11-15 按用户“先合 #234 再合 #236”合入 main（da9b32d）。两原子独立及组合、本地 .agents 入口已验证。后继依“旧的不用兼容”退出旧报告两入口，仅保留 babata-research / babata-render；旧文件可恢复归档，6/6 hash 一致，新入口四目录静态校验、既有研究/PNG 完整性与 scoped docs 检查通过。原实施 Rust 1.100.0 All gate 85.4s 及远端完整 CI 的历史证据不改写；原轮与后继身份分别查 §11 的两个回执。不发布，宿主自动选择和用户验收不推断 |
@@ -177,10 +178,26 @@ INSTALL-AUTHORIZATION、INSTALL-RECEIPT.json；`verify-install.py` 可重复核�
 
 这些项目不是 Active Plan 队列，不能在 session 恢复时自动执行。
 
+### 10.1 #210：首次业务能力原子化的有界探索闭环
+
+2026-11-14，用户在讨论“这个算不算原子化的一个探索闭环”后明确要求“ok gh上记录清楚 docs”。
+本轮结论为：探索验证闭环成立，全面原子化、合并发布和整体产品验收尚未完成。
+
+- 原子粒度已验证为一个可独立理解、调用和验证的业务动作：将既有 Collector 会话中的冻结纯文本候选可靠登记为 C0；不是一个函数一个原子，也不是一个命令一个 Skill。
+- 保留完整收集／知识宇宙路径，增量暴露能力；CLI 与 Skill 调用说明复用 Collector/Capture 和唯一 Rust writer，没有第二套收集系统。
+- 输入／授权／身份／合同版本、机器结果、错误、幂等、查询与恢复已形成有界约定；同键回放与新的真实观察分开，不以反复抓取掩盖未知结果。
+- 已有实现、10 个 CLI 集成测试、正式 full gate、真实冻结两消息隔离样本和独立 PR #232，证据入口见 §11；真实样本只证明这一颗原子的登记／回放／查询，不是新一轮在线获取。
+- 因此证明现有 Babata 可以不推倒重来，逐步提炼可调用、可验证、可组合的业务零件；跨工作流广泛复用仍待真实 caller 验证，不据此先建通用原子平台。
+
+这是有界样板的探索与工程交付结论，不把整个收集者、图片／附件／长分页／全账号、全部知识宇宙链路的原子化或自主 runtime 标为完成。
+PR #232 仍未合并、未发布；#210 和 Epic #203 保持开放。用户同意记录本结论，不等于授权 merge／发布，也不是对全部能力或产品终验的替代。
+后续仍按“先样板、能用就不折腾、按实际需求逐个提炼”推进；本次只记录，不自动启动下一原子或重跑已完成样本。
+
 ## 11. 主要证据入口
 
 | 使用事实 | Evidence 入口 |
 | --- | --- |
+| #210 收集原子独立实施样板 | 用户授权“跑 不用和之前合并”；独立 PR #232，不混旧 WBS／采集批次，不自动 merge。`D:/BabataEvidence/collect-atom-implementation-20261114/REPORT.md`、`delivery-receipt.json`、`real-final/receipt.json` 与 `full-final.log` 保存终态。真实样本复用先前授权冻结捕获；源码仅留虚构测试身份，正文／原始响应／隔离库留 Git 外。恢复测试含持久状态故障注入，不冒称真实 kill 实验；全 Epic 及用户验收不推断。 |
 | #209 WBS 内部适配 2026-11-15 最新纠偏 | `D:/BabataEvidence/wbs/internal-adapter-20261115/`：用户原话、独立入口与单入口安装前备份、原字节可恢复退出目录、私有配置迁移和6文件 hash 回执。新一轮宿主发现、任务源替换脱敏演练、CLI dry-run、完整工程检查及 PR 身份见终态 terminal-receipt.json。未读取或改写真实任务，不把配置／reference、离线演练、宿主发现分别冒充第二真实后端、模型自动选择或实写验收 |
 | #209 WBS 规则与汇报模板 2026-11-15 解耦 | `D:/BabataEvidence/wbs/skill-decoupling-20261115-4a86f6fe/`：intent、适配器迁移前备份与安装回执；脱敏混合样本及旧授权导出只读对账；app-server 实际发现；lark-cli 合成 GET／POST／PATCH 全部 dry-run；最终安装 hash、边界检查及工程日志。离线算术／覆盖走查不是独立模型行为证明，宿主发现不是自动选择，dry-run 不证明真实鉴权／schema／实写回读。完整终态由 terminal-receipt.json 保存；不发布新二进制，不改真实任务 |
 | #233 搜索调研与 PNG 2026-11-14 实施 | `D:/BabataEvidence/research-render-233/`：真实搜索、正文及结论在 `live-research/run/`；独立分页、组合及正式 PNG 实物和目视记录在 `final-round/`；最终 gate／构建／交付身份由 `terminal-receipt.json` 指定。正文和图不进 Git。正式首版沿用现有 record 投影，不声称完整正文／附件；依赖 probe 不等于启动测试，离线请求护栏不是强 OS 沙箱，视觉自审不是用户验收 |
