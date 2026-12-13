@@ -48,6 +48,9 @@ if ($Scope -in @('All', 'Rust')) {
 }
 
 if ($Scope -in @('All', 'Adapters')) {
+    Invoke-TimedCheck 'Doubao OpenCLI JSON contracts' {
+        & (Join-Path $PSScriptRoot 'test-doubao-opencli-json.ps1')
+    }
     Invoke-TimedCheck 'Standalone Git and Ops atoms' {
         python -m unittest discover -s (Join-Path $repo '05_scripts/atoms') -p test_delivery_atoms.py -v
         Assert-NativeCommandPassed 'delivery atom tests'
