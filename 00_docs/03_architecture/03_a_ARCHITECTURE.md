@@ -47,6 +47,20 @@ external source / first-party input
 | C2 package/live | output artifact | builder + verifier；publisher 只复制 | 可删除重建，不反写 |
 | C3 job/log/temp | runtime | worker/runtime | 临时、可清理、不可冒充产品事实 |
 | credential/config | local secure config | 用户授权的本地工具 | 不进 Git、receipt 正文或输出 |
+| 个人 WBS 任务当前值 | 用户选定的任务源，当前为飞书原生表 | 授权任务源 native writer，经 `babata-wbs` 内部任务源适配调用 | 无本地任务主库，不从汇总反写 |
+
+个人 WBS 的业务规则、汇报模板和任务源适配都由仓内 `02_skills/babata-wbs/` 拥有，仅一个 Skill
+入口。内部 `references/task-source.md` 定义选源、身份、读取／差异写入／回读和错误契约；
+`references/providers/feishu.md` 实现飞书映射，使用现成 lark-base／CLI，不另建 feishu-wbs Skill。
+私有选源与连接在 `BABATA_ASSISTANT_HOME/solutions/wbs/runtime/task-source.local.json`；缺失、
+无效或未实现的 provider 停住有关操作，离线汇总不依赖配置。任务身份包含 provider＋数据集＋native ID，
+不把不同源的同名或同 ID 当作同一对象。适配返回字段投影／完整性、原始证据和规范化业务值，
+接收明确目标、基线和最小差异，逐项报告写响应与最终回读；具体契约只在该 reference 维护。
+
+选择内部 reference 而非独立 Skill：调用者与维护生命周期相同，替换点是存储实现，不是第二套业务。
+将来替换只实现同一窄契约并显式改本机选源，模板与业务规则不变；切源不自动迁移、双写或回退，
+迁移须另立明确范围及身份映射。本轮只实现飞书，不建插件加载器、Rust capability、新服务或任务库。
+私有配置和快照留 Git 外，旧 Hermes 不共用、不自动同步。
 
 ## 5. C0、版本、资产和事务
 
@@ -108,6 +122,35 @@ revision 与正文 hash 后补终态，不新增观察；非 ready／冲突提�
 
 ## 7. 数据根与运行边界
 
+### 搜索调研与 PNG 原子边界
+
+- `babata-research` 由宿主推理／搜索工具执行查询和核证；配套 run helper 只保存 Git 外冻结请求、
+  搜索观察、正文快照、结论及 hash，不是搜索 provider 或正式知识 writer。网页正文仍是外部候选，
+  综合结论是 machine 衍生物；研究完成不启用 disabled route 或绕过来源接纳。
+- `babata-render` 的浏览器 helper 接受冻结 Markdown/HTML 及限定本地资产，提供 long 与显式
+  `.page` 结构分页；页面禁用脚本、网络及登录态，资源经白名单提供，拒绝越界路径。它不是强 OS 沙箱。
+- 正式 `OutputKind::Png` 复用 `OutputService`/`OutputViewStore`。Rust 将受控内容交可替换 Node
+  renderer，并验证返回 PNG/元数据后写同一 C2 manifest；外围 helper 不写正式库／package。
+  凭据和浏览器依赖只在本地配置。renderer 不可用明确返回错误，不静默降级成文字。
+- PNG verify 验证冻结产物 hash、渲染元数据及当前权威输入绑定，不调用浏览器重新截图做字节比较。
+  明确 rebuild 才创建新 generation，旧 manifest 链保留；只在验证成功后返回 succeeded。
+- 临时渲染写 Assistant 工作区，持久研究／视觉证据写 Evidence。重放回读已存结果，输入改变
+  拒绝同 run；刷新／新内容用新 run。helper 的局部 receipt 不成为第二知识或输出权威。
+
+### 静态素材加工与视觉检查边界
+
+- `babata-render` 增加静态素材加工，`babata-vision` 负责理解与检查；两者共用 Git 内
+  `05_scripts/atoms/image_ops.py`（Pillow＋NumPy，OpenCV 非必需）。它只读输入、写新 run 目录，
+  manifest 最后写入；同 run 同请求校验后复用，请求不同拒绝。拒绝 symlink／junction 输入和超像素上限图片。
+- 加工命令：keying（白底／色幕）、阴影提取、over 合成、保透明缩放。尺寸不一致默认拒绝，`--fit` 才变换；
+  不默认 keep-largest。检查命令：probe、measure（按 profile 解释连通域／半透明／边缘）、diff
+  （raw RGBA／alpha 与指定背景可见差异分列）、multibg、tiles（长图分片＋坐标回映）、annotate（写副本）。
+- 语义视觉与复杂抠图经 `05_scripts/atoms/vision_backend.py` 窄适配：宿主视觉只记录宿主实际回答，
+  `bl vision describe` 与本地 rembg 是可替换后端。适配器校验空／截断／坏格式结果，记录真实模型、耗时和可得
+  usage；未配置即 unavailable，不扫网、不静默降级。外传只发本次授权的图片，密钥不进命令行、manifest 或 Git。
+- 这些 helper 不写 SQLite、不登记 C0／C1、不成为正式输出 writer；需要正式 PNG 仍走 `OutputService`。
+  视觉回答与测量是助理候选，正式接纳仍走既有 clean／writer。动画／视频首版不接入。
+
 活动 `BABATA_DATA_HOME` 顶层保持六个编号分区：
 
 ```text
@@ -128,6 +171,32 @@ revision 与正文 hash 后补终态，不新增观察；非 ready／冲突提�
 - 历史回执原字节保留；追加路径终态映射，活动入口适配新路径，历史脚本不得盲执行或全局替换。
 - staging、模型 workspace、execution ledger、缓存和日志位于 Git 外；仓库只保存 schema、Skill、模板和 checker。
 - SQLite migration 由 application/infrastructure 控制；任何兼容 fallback 必须显式、可测试且不静默降级。
+
+### 文件协议的文档归属
+
+- **模块**在自己的维护范围内管理文档链。已有模块可沿用自己的文档入口，新模块可用
+  `modules/<module>/README.md` 做入口。模块拥有自己的需求、行为、设计、验收、进度与证据入口，
+  可按需要合在一份或拆开。存量模块随下次相关变更归位，迁移时保留旧入口指针，并标明哪一处是当前权威。
+- **总体 Babata**维护跨模块已采纳的共识协议，例如本节四根边界与 §13 的共享恢复约定。
+  各模块链接到适用条款。知识宇宙的收集、清洗、沉淀、输出和相关验收归知识宇宙所有。
+  在总体文档仍承载存量知识宇宙内容的过渡期，按条款归属引用共享约定。
+- **原子能力**可在自己的包或实现旁按需维护技术文档，说明输入、输出、副作用、失败／重试
+  和验证方式。调用模块引用其契约并维护自身的组合流程和验收。例如 WBS 模块负责定义
+  “按目前进度刷新 WBS”的范围、写回与读回验收，读表和写表原子分别说明自身接口和验证。
+- 可版本化的文档随各自维护代码或文档目录入 Git。私有快照、原始回执与运行证据按四根
+  规则落盘，文档只保留必要的证据引用。
+
+### 交付与运行维护 Skill 边界
+
+`babata-git` 与 `babata-ops` 是宿主 Agent 组合的独立操作能力，不是知识 writer 或新自治 runtime。
+Git refs/index/worktree 由 Git 维护；服务／环境当前状态由目标机 native manager 维护。Skill 只在
+用户授权范围调用它们，状态未知先读回，不能承诺外部 exactly-once。四件套继续拥有需求、
+架构、代码和设计职责，两个操作包按需返回测试／交付／运行证据，不复制其治理合同。
+新包的脚本规范源直接在各自 `scripts/`（单一维护点），验证在 `05_scripts/atoms/`；与其他包
+独立，不借用尚未合并的打包重构。标准库 Python 按 PATH／uv 调用，无第三方 Python 依赖。
+Git 检查是有界只读观察，覆盖不足须显式非通过；Ops probe 不自动重试、不跟随重定向、不输出
+响应正文或非白名单头值。运行证据留 Git 外；秘密发现只记录种类／对象位置，不复制命中字节。
+目标版本、权限、回滚和状态核对由 Agent 根据目标环境合同执行，窄脚本不持有写入权限或连接配置。
 
 ## 8. 来源、能力与自动化
 

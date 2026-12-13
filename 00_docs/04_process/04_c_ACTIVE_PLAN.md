@@ -11,8 +11,19 @@
 
 <!-- CURRENT-ACTIVE: none -->
 
-当前无活动执行项；已完成交付的状态和证据由 `DOC-USAGE` 与 Git 外 receipt 保存，不从历史恢复重跑。
+#241 的两个独立原子包已交付 PR #242；27 项自动测试、18 题作者场景走查、frontmatter 和
+本地 All／boundary 通过，具体结论和限制在 `DOC-USAGE` §10 及 Git 外
+`D:/BabataEvidence/git-server-atoms-20261115/REPORT.md`。当前 PR CI 已触发，不预判其结果。
+本次终端为 PR 交付，不自动安装、合并、清理或操作真实服务器；#238 和发丝队列不由此恢复。
+逐字输入、来源、验证及恢复证据已持久保留，本临时执行项退出恢复热路径。
 
 ## 2. 下次开工队列（禁止恢复时自动执行）
 
-当前没有排队项；不得自动启动其他来源、Web 输出或通用 Obsidian capability。
+### #235 复杂发丝真正 alpha matting 后端：queued / requires-explicit-resume
+
+- 用户原话（2026-11-15）：“先收尾，发丝的记一下，不急”。不由 Issue OPEN、空 Goal 或本条触发。
+- 缺口：R04 冻结门槛为全图 MAE≤0.05 且发丝边缘带 MAE≤0.25；rembg 是分割模型，Round-1 带误差 0.436，
+  加 `refine` 后新变体 0.343。需要可本地运行的 matting 模型（核许可、权重 hash、CPU 可行性），新 seed 复验。
+- 证据：`D:/BabataEvidence/render-vision-235/REPORT.md` 第 3、5 节。
+
+不得自动启动其他来源、Web 输出或通用 Obsidian capability。

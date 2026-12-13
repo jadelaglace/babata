@@ -51,6 +51,18 @@ if ($Scope -in @('All', 'Adapters')) {
     Invoke-TimedCheck 'Doubao OpenCLI JSON contracts' {
         & (Join-Path $PSScriptRoot 'test-doubao-opencli-json.ps1')
     }
+    Invoke-TimedCheck 'Standalone Git and Ops atoms' {
+        python -m unittest discover -s (Join-Path $repo '05_scripts/atoms') -p test_delivery_atoms.py -v
+        Assert-NativeCommandPassed 'delivery atom tests'
+    }
+    Invoke-TimedCheck 'Research and offline PNG atom tests' {
+        node --test (Join-Path $repo '05_scripts/atoms/research.test.mjs') (Join-Path $repo '05_scripts/atoms/render.test.mjs')
+        Assert-NativeCommandPassed 'content atom tests'
+    }
+    Invoke-TimedCheck 'Image render/vision atom tests' {
+        python -m pytest -q -p no:cacheprovider (Join-Path $repo '05_scripts/atoms/test_image_ops.py')
+        Assert-NativeCommandPassed 'image atom tests'
+    }
     Invoke-TimedCheck 'Kimi OpenCLI tests' {
         node --experimental-vm-modules --test (Join-Path $repo '08_adapters/03_opencli/kimi/detail-full.test.js')
         Assert-NativeCommandPassed 'Kimi OpenCLI tests'
