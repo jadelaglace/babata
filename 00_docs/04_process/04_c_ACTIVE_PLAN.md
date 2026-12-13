@@ -9,19 +9,9 @@
 
 ## 1. 当前活动项（恢复时先读，最多一个）
 
-<!-- CURRENT-ACTIVE: obsidian-index-253 -->
+<!-- CURRENT-ACTIVE: none -->
 
-### obsidian-index-253
-
-- 来源锚点：用户本轮指定 MBA 为 Babata Obsidian 默认要求。
-- transition：new -> active
-- transition evidence：https://github.com/jadelaglace/babata/issues/253
-- 用户目标：把默认项目首页固化到 Docs、原子 Skill 和 Rust/SQLite。
-- 当前状态：Docs、Rust/SQLite、输出原子 Skill、个人首页和本地全量工程检查均通过。
-- 声明终端：工程检查、PR 和个人项目首页更新。
-- 受保护边界：私有数据留在 Git 外，遵守原课程登记和发布条件。
-- 下一步：复核回执与变更范围，提交并验证草稿 PR，回写终态。
-- 恢复入口：本工作树的 #253 分支与 Git 外 run receipts。
+#253 已实现并创建草稿 PR #254；Rust、架构文档与 boundary 检查通过，具体状态在 DOC-USAGE，运行与发布 evidence 在 Git 外执行回执。PR 未合并、release 未发布；本轮终端条件已满足。后续仅在用户要求修改或推进 PR 时续办。
 
 ## 2. 下次开工队列（禁止恢复时自动执行）
 
