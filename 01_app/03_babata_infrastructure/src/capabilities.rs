@@ -103,17 +103,6 @@ pub fn all_descriptors() -> Vec<CapabilityDescriptor> {
         },
         CapabilityDescriptor::unavailable("views", "P6"),
         CapabilityDescriptor {
-            id: CapabilityId::new("outputs"),
-            status: CapabilityStatus::Enabled,
-            activation_phase: "P6.3".to_owned(),
-            reason: Some(
-                "Traceable human-readable Markdown and structured JSON outputs are enabled"
-                    .to_owned(),
-            ),
-        },
-        CapabilityDescriptor::unavailable("outputs.web", "unplanned"),
-        CapabilityDescriptor::unavailable("outputs.obsidian", "unplanned"),
-        CapabilityDescriptor {
             id: CapabilityId::new("ops.backup"),
             status: CapabilityStatus::Enabled,
             activation_phase: "P8.1".to_owned(),
@@ -128,7 +117,28 @@ pub fn all_descriptors() -> Vec<CapabilityDescriptor> {
     descriptors.push(
         crate::processing::semantic_digest::BailianSemanticDigestProvider::detect().describe(),
     );
-    descriptors.into_iter().chain([png_descriptor()]).collect()
+    descriptors
+        .into_iter()
+        .chain(output_descriptors())
+        .collect()
+}
+
+fn output_descriptors() -> [CapabilityDescriptor; 5] {
+    [
+        CapabilityDescriptor {
+            id: CapabilityId::new("outputs"),
+            status: CapabilityStatus::Enabled,
+            activation_phase: "P6.3".to_owned(),
+            reason: Some(
+                "Traceable human-readable Markdown and structured JSON outputs are enabled"
+                    .to_owned(),
+            ),
+        },
+        CapabilityDescriptor::unavailable("outputs.web", "unplanned"),
+        CapabilityDescriptor::unavailable("outputs.obsidian", "unplanned"),
+        png_descriptor(),
+        CapabilityDescriptor::enabled("outputs.obsidian_index", "project-index/v2"),
+    ]
 }
 
 fn png_descriptor() -> CapabilityDescriptor {

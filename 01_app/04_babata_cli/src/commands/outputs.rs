@@ -1,5 +1,7 @@
 #[derive(Debug, clap::Subcommand)]
 pub enum OutputsCommand {
+    #[command(subcommand)]
+    ObsidianIndex(ObsidianIndexCommand),
     List,
     Build {
         #[arg(long)]
@@ -30,5 +32,29 @@ pub enum OutputsCommand {
     Rebuild {
         #[arg(long)]
         output: String,
+    },
+}
+
+#[derive(Debug, clap::Subcommand)]
+pub enum ObsidianIndexCommand {
+    Build {
+        #[arg(long)]
+        project: std::path::PathBuf,
+        #[arg(long)]
+        plan: std::path::PathBuf,
+        #[arg(long)]
+        mermaid_cli: std::path::PathBuf,
+    },
+    Verify {
+        #[arg(long)]
+        id: String,
+        #[arg(long)]
+        project: std::path::PathBuf,
+    },
+    Restore {
+        #[arg(long)]
+        id: String,
+        #[arg(long)]
+        destination: std::path::PathBuf,
     },
 }

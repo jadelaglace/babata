@@ -3,6 +3,7 @@ mod dense_expression;
 pub mod exports;
 pub mod manifest;
 pub mod obsidian;
+pub mod obsidian_index;
 pub mod output;
 pub(crate) mod png;
 pub mod sublibrary;

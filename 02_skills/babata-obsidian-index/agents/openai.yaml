@@ -1,0 +1,6 @@
+interface:
+  display_name: "Babata Obsidian 首页"
+  short_description: "从项目笔记提炼要点并生成可追溯脑图"
+  default_prompt: "Use $babata-obsidian-index to condense this project’s materialized notes into a factual Obsidian homepage map."
+policy:
+  allow_implicit_invocation: true

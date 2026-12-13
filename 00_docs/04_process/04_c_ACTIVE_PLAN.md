@@ -9,13 +9,19 @@
 
 ## 1. 当前活动项（恢复时先读，最多一个）
 
-<!-- CURRENT-ACTIVE: none -->
+<!-- CURRENT-ACTIVE: obsidian-index-253 -->
 
-#241 的两个独立原子包已交付 PR #242；27 项自动测试、18 题作者场景走查、frontmatter 和
-本地 All／boundary 通过，具体结论和限制在 `DOC-USAGE` §10 及 Git 外
-`D:/BabataEvidence/git-server-atoms-20261115/REPORT.md`。当前 PR CI 已触发，不预判其结果。
-本次终端为 PR 交付，不自动安装、合并、清理或操作真实服务器；#238 和发丝队列不由此恢复。
-逐字输入、来源、验证及恢复证据已持久保留，本临时执行项退出恢复热路径。
+### obsidian-index-253
+
+- 来源锚点：用户本轮指定 MBA 为 Babata Obsidian 默认要求。
+- transition：new -> active
+- transition evidence：https://github.com/jadelaglace/babata/issues/253
+- 用户目标：把默认项目首页固化到 Docs、原子 Skill 和 Rust/SQLite。
+- 当前状态：Docs、Rust/SQLite、输出原子 Skill、个人首页和本地全量工程检查均通过。
+- 声明终端：工程检查、PR 和个人项目首页更新。
+- 受保护边界：私有数据留在 Git 外，遵守原课程登记和发布条件。
+- 下一步：复核回执与变更范围，提交并验证草稿 PR，回写终态。
+- 恢复入口：本工作树的 #253 分支与 Git 外 run receipts。
 
 ## 2. 下次开工队列（禁止恢复时自动执行）
 
@@ -26,4 +32,4 @@
   加 `refine` 后新变体 0.343。需要可本地运行的 matting 模型（核许可、权重 hash、CPU 可行性），新 seed 复验。
 - 证据：`D:/BabataEvidence/render-vision-235/REPORT.md` 第 3、5 节。
 
-不得自动启动其他来源、Web 输出或通用 Obsidian capability。
+项目首页原子不启动外部来源或云端输出；通用记录到 Obsidian 的发布能力保持未启用。

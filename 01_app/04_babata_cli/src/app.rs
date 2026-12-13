@@ -83,6 +83,23 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         RootCommand::Explore(command) => execute_explore(*command, &config, cli.json)?,
         RootCommand::Sublibraries(command) => execute_sublibraries(command, &config, cli.json)?,
         RootCommand::Views(_) => return Err(unavailable("views", "P6")),
+        RootCommand::Outputs(crate::commands::OutputsCommand::ObsidianIndex(command)) => {
+            use crate::commands::outputs::ObsidianIndexCommand;
+            use babata_infrastructure::views::obsidian_index::ObsidianIndexStore;
+            let store = ObsidianIndexStore::new(config.paths(), config.sqlite.busy_timeout_ms);
+            let receipt = match command {
+                ObsidianIndexCommand::Build {
+                    project,
+                    plan,
+                    mermaid_cli,
+                } => store.build(&project, &plan, &mermaid_cli)?,
+                ObsidianIndexCommand::Verify { id, project } => store.verify(&id, &project)?,
+                ObsidianIndexCommand::Restore { id, destination } => {
+                    store.restore(&id, &destination)?
+                }
+            };
+            render_value(&receipt, cli.json)?;
+        }
         RootCommand::Outputs(command) => execute_outputs(command, &config, cli.json)?,
         RootCommand::Routes(_) => return Err(unavailable("routes", "P4")),
         RootCommand::Ops(command) => execute_ops(command, &config, cli.json)?,
@@ -214,6 +231,9 @@ fn execute_outputs(
         SystemClock,
     );
     match command {
+        crate::commands::OutputsCommand::ObsidianIndex(_) => {
+            unreachable!("handled at command dispatch")
+        }
         crate::commands::OutputsCommand::List => render_value(&service.list(), json)?,
         crate::commands::OutputsCommand::Build {
             kind,

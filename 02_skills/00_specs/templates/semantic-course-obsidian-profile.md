@@ -1,5 +1,9 @@
 # semantic-course-obsidian builder profile
 
+Shared presentation reference: [obsidian-project-index/v2](obsidian-project-index-profile.md).
+The course profile defines the course-specific input, publishing and acceptance gates.
+
+
 <!-- DOC-AUTHORITY-BOUNDARY: reusable-output-profile -->
 
 <!-- Profile status: candidate-real-use; first authorized scope is Cherno. -->
