@@ -14,8 +14,9 @@ use serde::{Deserialize, Serialize};
 
 use super::super::png::{header_dimensions as png_dimensions, renderer_command, wait_for};
 
-pub(super) const PROFILE: &str = "obsidian-project-index/v3";
-pub(super) const PREVIOUS_PROFILE: &str = "obsidian-project-index/v2";
+pub(super) const PROFILE: &str = "obsidian-project-index/v4";
+pub(super) const PREVIOUS_PROFILES: [&str; 2] =
+    ["obsidian-project-index/v2", "obsidian-project-index/v3"];
 pub(super) const MERMAID_VERSION: &str = "11.12.0";
 const COLORS: [&str; 6] = [
     "#2563EB", "#0F766E", "#9333EA", "#C2410C", "#BE185D", "#4D7C0F",
@@ -29,6 +30,19 @@ pub(super) struct Plan {
     intro: String,
     sources: Vec<String>,
     branches: Vec<Branch>,
+    #[serde(default)]
+    navigation: Vec<Navigation>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Navigation {
+    title: String,
+    note: String,
+    #[serde(default)]
+    group: String,
+    #[serde(default)]
+    heading: String,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -71,6 +85,7 @@ pub(super) fn inputs(
     if !files.is_empty() {
         return Err(invalid(format!("unmapped notes: {:?}", files.keys())));
     }
+    validate_navigation(&plan.navigation, &sources.bodies)?;
 
     let mut branch_names = BTreeSet::new();
     let mut summaries = BTreeSet::new();
@@ -86,6 +101,35 @@ pub(super) fn inputs(
         }
     }
     Ok(sources.hashes)
+}
+
+fn validate_navigation(
+    navigation: &[Navigation],
+    bodies: &BTreeMap<String, String>,
+) -> Result<(), ApplicationError> {
+    for entry in navigation {
+        label(&entry.title)?;
+        if !entry.group.is_empty() {
+            label(&entry.group)?;
+        }
+        let body = bodies
+            .get(&entry.note)
+            .ok_or_else(|| invalid("navigation references an unknown note"))?;
+        if !entry.heading.is_empty() {
+            label(&entry.heading)?;
+            let matches = body
+                .lines()
+                .filter(|line| {
+                    let text = line.trim_start_matches('#');
+                    text.len() != line.len() && text.trim() == entry.heading
+                })
+                .count();
+            if matches != 1 {
+                return Err(invalid("navigation heading must exist exactly once"));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn project_notes(project: &Path) -> Result<BTreeMap<String, PathBuf>, ApplicationError> {
@@ -209,13 +253,13 @@ fn label(value: &str) -> Result<(), ApplicationError> {
 
 pub(super) fn source(plan: &Plan) -> String {
     let mut graph = concat!(
-        "%%{init: {\"flowchart\": {\"useMaxWidth\": true, \"htmlLabels\": true, ",
-        "\"curve\": \"basis\", \"nodeSpacing\": 12, \"rankSpacing\": 26, \"padding\": 9, \"wrappingWidth\": 420}, ",
-        "\"themeVariables\": {\"fontFamily\": \"Inter, Segoe UI, Microsoft YaHei, sans-serif\", ",
+        "%%{init: {\"theme\": \"base\", \"flowchart\": {\"useMaxWidth\": true, \"htmlLabels\": true, ",
+        "\"curve\": \"basis\", \"nodeSpacing\": 16, \"rankSpacing\": 34, \"padding\": 6, \"wrappingWidth\": 420}, ",
+        "\"themeVariables\": {\"fontFamily\": \"Microsoft YaHei, Segoe UI, sans-serif\", ",
         "\"fontSize\": \"20px\"}}}%%\n",
         "flowchart LR\n",
-        "  classDef text fill:transparent,stroke:transparent,color:#1E293B,font-size:20px\n",
-        "  classDef heading fill:transparent,stroke:transparent,color:#0F172A,font-size:22px,font-weight:700\n",
+        "  classDef text fill:transparent,stroke:transparent,color:#1E293B,font-size:20px,font-family:Microsoft YaHei,text-align:left\n",
+        "  classDef heading fill:transparent,stroke:transparent,color:#0F172A,font-size:22px,font-family:Microsoft YaHei,font-weight:700,text-align:left\n",
     ).to_owned();
     let _ = writeln!(graph, "  root[\"{}\"]:::heading", plan.title);
     let mut edge = 0;
@@ -225,9 +269,15 @@ pub(super) fn source(plan: &Plan) -> String {
         let start = edge;
         let _ = writeln!(graph, "  root --- {id}[\"{}\"]:::heading", branch.title);
         edge += 1;
+        let _ = writeln!(graph, "  {id} --- {id}J(( ))");
+        let _ = writeln!(
+            graph,
+            "  style {id}J fill:#FFFFFF,stroke:{color},stroke-width:2px,padding:2px"
+        );
+        edge += 1;
         for (point_index, point) in branch.points.iter().enumerate() {
             let node = format!("{id}point{point_index}");
-            let _ = writeln!(graph, "  {id} --- {node}[\"{}\"]:::text", point.summary);
+            let _ = writeln!(graph, "  {id}J --- {node}[\"{}\"]:::text", point.summary);
             edge += 1;
         }
         let edges = (start..edge)
@@ -240,7 +290,11 @@ pub(super) fn source(plan: &Plan) -> String {
 }
 
 pub(super) fn index(plan: &Plan, mermaid: &str) -> Vec<u8> {
-    let mut index = format!("# {}\n\n", plan.title);
+    let title = serde_json::to_string(&plan.title).expect("title serializes");
+    let mut index = format!(
+        "---\nbabata_type: c2_project_index\nvariant: c2\nstatus: pending_user_acceptance\ntemplate_profile: {PROFILE}\ntitle: {title}\n---\n\n# {}\n\n",
+        plan.title
+    );
     if !plan.intro.trim().is_empty() {
         let _ = writeln!(index, "{}\n", plan.intro.trim());
     }
@@ -248,8 +302,26 @@ pub(super) fn index(plan: &Plan, mermaid: &str) -> Vec<u8> {
         index,
         "## 项目脑图\n\n```mermaid\n{mermaid}```\n\n> [!info]- 位图版本（打印 / 离线 / 渲染回退）\n> ![[media/project-index-map.png|760]]\n\n## 阅读原文\n"
     );
-    for note in &plan.sources {
-        let _ = writeln!(index, "- [[{note}]]");
+    if plan.navigation.is_empty() {
+        for note in &plan.sources {
+            let _ = writeln!(index, "- [[{note}]]");
+        }
+    } else {
+        let mut group = "";
+        for entry in &plan.navigation {
+            if entry.group != group {
+                group = &entry.group;
+                if !group.is_empty() {
+                    let _ = writeln!(index, "\n### {group}\n");
+                }
+            }
+            let target = if entry.heading.is_empty() {
+                entry.note.clone()
+            } else {
+                format!("{}#{}", entry.note, entry.heading)
+            };
+            let _ = writeln!(index, "- [[{target}|{}]]", entry.title);
+        }
     }
     index.into_bytes()
 }
@@ -405,6 +477,29 @@ mod tests {
         assert!(!graph.contains("Alpha"));
         assert!(!graph.contains("Beta"));
         assert!(index(&plan, &graph).ends_with(b"- [[Beta]]\n"));
+        // Legacy plans have no navigation; source links must still be available.
+        assert!(plan.navigation.is_empty());
+        plan.navigation.push(Navigation {
+            title: "Source detail".to_owned(),
+            note: "Alpha".to_owned(),
+            group: "Reading".to_owned(),
+            heading: "Missing heading".to_owned(),
+        });
+        assert!(inputs(&plan, project.path()).is_err());
+        fs::write(
+            project.path().join("Alpha.md"),
+            "# Detail\nThis grounded detail comes from the source.",
+        )
+        .unwrap();
+        plan.navigation[0].heading = "Detail".to_owned();
+        assert!(inputs(&plan, project.path()).is_ok());
+        let page = String::from_utf8(index(&plan, &graph)).unwrap();
+        assert!(page.starts_with("---\nbabata_type: c2_project_index\n"));
+        assert!(page.contains("### Reading\n\n- [[Alpha#Detail|Source detail]]"));
+        assert!(page.contains("> [!info]-"));
+        plan.navigation[0].heading = "Invented".to_owned();
+        assert!(inputs(&plan, project.path()).is_err());
+        plan.navigation.clear();
         plan.branches[0].points[0].evidence = vec!["Unsupported".to_owned()];
         assert!(inputs(&plan, project.path()).is_err());
         plan.branches[0].points[0].evidence = vec!["grounded detail".to_owned()];

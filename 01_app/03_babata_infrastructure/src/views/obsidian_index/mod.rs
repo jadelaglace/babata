@@ -9,7 +9,7 @@ use babata_domain::Sha256;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
-use self::map::{MERMAID_VERSION, PREVIOUS_PROFILE, PROFILE, Plan, invalid, storage};
+use self::map::{MERMAID_VERSION, PREVIOUS_PROFILES, PROFILE, Plan, invalid, storage};
 use crate::paths::DataPaths;
 
 const FILES: [&str; 3] = [
@@ -214,7 +214,7 @@ impl ObsidianIndexStore {
             return Err(invalid("registered input or artifact hash mismatch"));
         }
         let inputs: Inputs = serde_json::from_slice(&input_json).map_err(invalid)?;
-        if ![PROFILE, PREVIOUS_PROFILE].contains(&inputs.profile.as_str())
+        if inputs.profile != PROFILE && !PREVIOUS_PROFILES.contains(&inputs.profile.as_str())
             || inputs.renderer_version != MERMAID_VERSION
         {
             return Err(invalid("unknown index profile or renderer version"));
