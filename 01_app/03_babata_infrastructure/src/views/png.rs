@@ -30,7 +30,7 @@ pub(crate) fn configured() -> bool {
     wait_for(&mut child, Duration::from_secs(5)).is_ok_and(|status| status.success())
 }
 
-fn renderer_command() -> Command {
+pub(super) fn renderer_command() -> Command {
     let mut command =
         Command::new(std::env::var_os("BABATA_NODE").unwrap_or_else(|| "node".into()));
     #[cfg(unix)]
@@ -67,7 +67,10 @@ fn stop_tree(child: &mut Child) {
     let _ = child.wait();
 }
 
-fn wait_for(child: &mut Child, timeout: Duration) -> Result<ExitStatus, ApplicationError> {
+pub(super) fn wait_for(
+    child: &mut Child,
+    timeout: Duration,
+) -> Result<ExitStatus, ApplicationError> {
     let deadline = Instant::now() + timeout;
     loop {
         match child.try_wait() {
@@ -166,6 +169,16 @@ pub(super) fn validate(
 }
 
 fn dimensions(bytes: &[u8]) -> Result<(u32, u32), ApplicationError> {
+    let (width, height) = header_dimensions(bytes)?;
+    if width != 1120 || !(1..=30_000).contains(&height) {
+        return Err(ApplicationError::Integrity(
+            "invalid PNG dimensions".to_owned(),
+        ));
+    }
+    Ok((width, height))
+}
+
+pub(super) fn header_dimensions(bytes: &[u8]) -> Result<(u32, u32), ApplicationError> {
     if bytes.len() < 33
         || bytes[..8] != [137, 80, 78, 71, 13, 10, 26, 10]
         || &bytes[12..16] != b"IHDR"
@@ -174,7 +187,7 @@ fn dimensions(bytes: &[u8]) -> Result<(u32, u32), ApplicationError> {
     }
     let width = u32::from_be_bytes(bytes[16..20].try_into().expect("fixed PNG width"));
     let height = u32::from_be_bytes(bytes[20..24].try_into().expect("fixed PNG height"));
-    if width != 1120 || !(1..=30_000).contains(&height) {
+    if width == 0 || height == 0 {
         return Err(ApplicationError::Integrity(
             "invalid PNG dimensions".to_owned(),
         ));
