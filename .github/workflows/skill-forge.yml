@@ -1,0 +1,35 @@
+name: Skill Forge
+
+on:
+  pull_request:
+    paths:
+      - '02_skills/babata-skill-forge/**'
+      - '.github/workflows/skill-forge.yml'
+  push:
+    branches: [main]
+    paths:
+      - '02_skills/babata-skill-forge/**'
+      - '.github/workflows/skill-forge.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  forge:
+    name: Skill Forge self-check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: 02_skills/babata-skill-forge
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --manifest-path scripts/Cargo.toml --check
+      - run: cargo clippy --locked --manifest-path scripts/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path scripts/Cargo.toml
+      - run: cargo run --locked --manifest-path scripts/Cargo.toml -- check . --require-evals --strict-context

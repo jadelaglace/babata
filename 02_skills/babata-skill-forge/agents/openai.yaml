@@ -1,0 +1,4 @@
+interface:
+  display_name: "Babata Skill Forge"
+  short_description: "Author skills and validate their context and routing"
+  default_prompt: "Use $babata-skill-forge to revise this skill and run its authoring gate."
