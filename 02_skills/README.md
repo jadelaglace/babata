@@ -3,6 +3,7 @@
 ```text
 02_skills/
 ├── 00_specs/                 # 可复用能力与输出合同；不声明 runtime 状态
+├── babata-skill-forge/        # 技能创作、上下文与触发检查
 ├── babata-collect/           # 唯一收集入口：显式范围 -> C0
 ├── babata-clean/             # 清洗入口：C0 -> 可追溯 C1/C1B
 ├── babata-research/          # 独立网络搜索与调研，不自动登记 C0
@@ -14,6 +15,9 @@
 ```
 
 ## 规则
+
+`babata-skill-forge` 随包维护独立的 Rust 创作门禁，CI 对 Forge 自身运行同一套检查。
+用法见 [技能入口](babata-skill-forge/SKILL.md)。
 
 1. `00_specs` 定义可复用合同，不复制产品需求、当前 capability、批次或完成状态。
 2. Skill / Agent / 浏览器 / 脚本不是数据权威；Babata 正式身份、版本和状态只由 core 写入。

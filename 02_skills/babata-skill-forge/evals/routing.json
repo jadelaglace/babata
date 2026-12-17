@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "skill-audit",
+      "kind": "trigger",
+      "prompt": "Review the release-notes agent package before we ship it. Run the authoring check and tell me whether its entry loads too much context.",
+      "references": [
+        "references/gate.md"
+      ]
+    },
+    {
+      "id": "routing-change",
+      "kind": "trigger",
+      "prompt": "Our expense report skill is being picked for expense policy questions, but new hires submitting a receipt miss it. Design a routing test for the description change.",
+      "references": [
+        "references/routing-evals.md"
+      ]
+    },
+    {
+      "id": "ordinary-doc",
+      "kind": "near_miss",
+      "prompt": "Tighten the expense policy Markdown and tell me where the reimbursement maximum is stated.",
+      "references": []
+    },
+    {
+      "id": "technical-build",
+      "kind": "near_miss",
+      "prompt": "Move this JSON validator from Python to Rust and keep its current exit codes.",
+      "references": []
+    },
+    {
+      "id": "invoke",
+      "kind": "explicit",
+      "prompt": "Use $babata-skill-forge to check the support triage skill package and evaluate the revised activation and reference loading.",
+      "references": [
+        "references/gate.md",
+        "references/routing-evals.md"
+      ]
+    }
+  ]
+}
