@@ -1,0 +1,4 @@
+interface:
+  display_name: "Babata Requirement"
+  short_description: "Preserve intent, requirements, acceptance and evidence"
+  default_prompt: "Use $babata-requirement to clarify product intent, maintain its authority chain, and report evidence-backed acceptance gaps."
