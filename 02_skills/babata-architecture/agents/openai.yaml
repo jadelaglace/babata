@@ -1,0 +1,4 @@
+interface:
+  display_name: "Babata Architecture"
+  short_description: "Define boundaries, contracts and integration evidence"
+  default_prompt: "Use $babata-architecture to define the smallest sound technical contract and verify its returned boundary evidence."

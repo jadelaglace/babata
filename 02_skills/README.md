@@ -3,6 +3,8 @@
 ```text
 02_skills/
 ├── 00_specs/                 # 可复用能力与输出合同；不声明 runtime 状态
+├── babata-requirement/       # 用户意图、需求、验收、权威与交付证据
+├── babata-architecture/      # 系统边界、数据权属、接口、质量与恢复合同
 ├── babata-collect/           # 唯一收集入口：显式范围 -> C0
 ├── babata-clean/             # 清洗入口：C0 -> 可追溯 C1/C1B
 ├── babata-research/          # 独立网络搜索与调研，不自动登记 C0
@@ -32,3 +34,5 @@
 10. `babata-git`／`babata-ops` 分别拥有交付操作与运行维护，不吸收四件套或互相合并。新包
     `scripts/` 是规范源；目录单独拷出可用，不找 Babata 仓库或其他 Skill。依赖按 PATH／工具原生
     配置及标准默认目录发现，不新增私有环境变量；临时产物、秘密和运行证据不进 Git。
+11. `babata-requirement` 是可复用的产品需求与验收入口；它不拥有架构、UI/UX、代码实现或
+    runtime 状态。其六模块边界与按需专业路由是独立合同，不强制每个任务串行经过其他 Skill。

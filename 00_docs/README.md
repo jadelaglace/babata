@@ -106,6 +106,10 @@ flowchart LR
 
 ## 6. 维护规则
 
+技能转换提案与本机进度（不属于当前权威注册表）：
+[Babata branded 通用四技能与 Rust 原子化方案](../proposals/2026-12-14-babata-skills/PLAN.md)。
+需求与架构已完成本机安装，UI/UX 已完成源映射。后续阶段见提案。
+
 已采纳提案记录（不属于当前权威注册表，现行合同已写入各权威文档）：[#235](https://github.com/jadelaglace/babata/issues/235) 的
 [render＋vision PRD](../proposals/2026-11-15-render-vision/PRD.md) 与
 [架构建议](../proposals/2026-11-15-render-vision/ARCHITECTURE.md)。2026-11-15 已采纳并实施中；
