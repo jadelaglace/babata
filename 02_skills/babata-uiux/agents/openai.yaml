@@ -1,0 +1,4 @@
+interface:
+  display_name: "Babata UI/UX"
+  short_description: "Define design standards and review interfaces and exports"
+  default_prompt: "Use $babata-uiux to review this interface for layout and keyboard issues, citing what you observed and what remains unverified."

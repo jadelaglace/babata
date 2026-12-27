@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "upload-retry-states",
+      "kind": "trigger",
+      "prompt": "手机上一批文件里有两个上传失败，大家老点错重试。只改这一行的设计，给出文件名、报错和重试按钮在失败和重试中的排布与反馈。",
+      "references": ["references/design-standards.md"]
+    },
+    {
+      "id": "report-template",
+      "kind": "trigger",
+      "prompt": "Turn our quarterly report layout into a reusable template. Specify what stays with each chart, what authors can change and how long captions flow across pages.",
+      "references": ["references/design-standards.md"]
+    },
+    {
+      "id": "dialog-keyboard-review",
+      "kind": "trigger",
+      "prompt": "打开这个预览站，只用键盘走一遍上传弹窗的失败、重试和关闭流程。告诉我焦点在哪一步丢了，先别改代码。",
+      "references": ["references/visual-verification.md"]
+    },
+    {
+      "id": "report-pdf-review",
+      "kind": "trigger",
+      "prompt": "帮我看下导出的季报 PDF，跨页后图注还对得上图吗？读者能从每张图找到对应的数据来源吗？只列有问题的页码和依据。",
+      "references": ["references/visual-verification.md"]
+    },
+    {
+      "id": "slide-readability",
+      "kind": "trigger",
+      "prompt": "At presentation size, can the audience tell which line goes with each label on the exported forecast slides? Flag any slides where the legend is hard to follow.",
+      "references": ["references/visual-verification.md"]
+    },
+    {
+      "id": "missing-render",
+      "kind": "trigger",
+      "prompt": "现在只有移动端页面的样式源码，没有预览、截图或可运行的项目。能确认放大文字后按钮不会被遮住吗？把能判断的风险和还缺的证据分开说。",
+      "references": ["references/visual-verification.md"]
+    },
+    {
+      "id": "inspect-and-specify",
+      "kind": "trigger",
+      "prompt": "Try the checkout on the phone preview and show where customers lose track of validation errors. Then define a reusable error-summary component with focus behavior for all our forms.",
+      "references": [
+        "references/design-standards.md",
+        "references/visual-verification.md"
+      ]
+    },
+    {
+      "id": "retry-product-scope",
+      "kind": "near_miss",
+      "prompt": "根据这些支持工单判断上传失败后手动重试要不要进首版，写清用户范围和产品成功标准。",
+      "references": []
+    },
+    {
+      "id": "retry-api-contract",
+      "kind": "near_miss",
+      "prompt": "上传重试接口要增加一个状态字段。定一下后端字段取值、哪个服务有权更新，以及老客户端怎么兼容。",
+      "references": []
+    },
+    {
+      "id": "implement-approved-dialog",
+      "kind": "near_miss",
+      "prompt": "Implement the upload dialog in React using the approved component spec and exact focus order in the ticket. Add the keyboard regression test.",
+      "references": []
+    },
+    {
+      "id": "report-export",
+      "kind": "near_miss",
+      "prompt": "把这份季报 PDF 按原版式逐页导出成 PNG，文件名用页码。",
+      "references": []
+    },
+    {
+      "id": "slide-label-transcription",
+      "kind": "near_miss",
+      "prompt": "Transcribe the legend labels from this forecast slide screenshot and give the pixel coordinates of each label.",
+      "references": []
+    },
+    {
+      "id": "explicit-theme-rules",
+      "kind": "explicit",
+      "prompt": "用 $babata-uiux 给浅色和深色主题制定一套状态颜色和图标使用规范，覆盖警告、错误和成功。",
+      "references": ["references/design-standards.md"]
+    },
+    {
+      "id": "explicit-repair-check",
+      "kind": "explicit",
+      "prompt": "Use $babata-uiux to recheck the repaired dialog in the running build. Verify that keyboard focus returns to the opener after dismissal and report what you observed.",
+      "references": ["references/visual-verification.md"]
+    }
+  ]
+}
